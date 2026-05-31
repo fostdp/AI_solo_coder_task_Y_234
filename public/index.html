@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代酿酒蒸馏模拟器</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏺 古代酿酒蒸馏模拟器</h1>
+            <p class="subtitle">体验传统蒸馏工艺，感受美酒诞生的过程</p>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="control-panel">
+                    <h2>⚗️ 蒸馏控制</h2>
+                    
+                    <div class="control-group">
+                        <label for="material-select">原料选择</label>
+                        <select id="material-select">
+                            <option value="">请选择原料...</option>
+                        </select>
+                        <p id="material-desc" class="material-desc"></p>
+                        <div id="material-tags" class="material-tags"></div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="craft-select">古代工艺</label>
+                        <select id="craft-select">
+                            <option value="">自由控制</option>
+                        </select>
+                        <p id="craft-desc" class="material-desc"></p>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="heat-slider">
+                            火力大小: <span id="heat-value">50</span>%
+                            <span id="heat-level-tag" class="heat-level-tag">中火</span>
+                        </label>
+                        <input type="range" id="heat-slider" min="0" max="100" value="50">
+                        <div class="heat-indicator">
+                            <span class="heat-label">🔥文火</span>
+                            <span class="heat-label">🔥🔥中火</span>
+                            <span class="heat-label">🔥🔥🔥武火</span>
+                        </div>
+                        <div class="heat-efficiency-bar">
+                            <div class="heat-efficiency-fill" id="heat-efficiency-fill"></div>
+                            <span class="heat-efficiency-text" id="heat-efficiency-text">分馏效率: --</span>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="start-btn" class="btn btn-primary">🔥 开始蒸馏</button>
+                        <button id="stop-btn" class="btn btn-danger" disabled>⏹️ 停止蒸馏</button>
+                        <button id="reset-btn" class="btn btn-secondary">🔄 重置</button>
+                    </div>
+                </div>
+
+                <div class="status-panel">
+                    <h2>📊 实时数据</h2>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="status-label">温度</span>
+                            <span class="status-value" id="temp-value">25.0°C</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">酒精度</span>
+                            <span class="status-value" id="alcohol-value">0.0%</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">产量</span>
+                            <span class="status-value" id="yield-value">0.0 ml</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">蒸汽流量</span>
+                            <span class="status-value" id="steam-value">0.0 g/s</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">分馏效率</span>
+                            <span class="status-value" id="fractionation-value">--</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">冷凝效率</span>
+                            <span class="status-value" id="condensation-value">--</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">蒸馏时间</span>
+                            <span class="status-value" id="time-value">00:00</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">状态</span>
+                            <span class="status-value" id="status-value">待机</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="center-panel">
+                <div class="canvas-container">
+                    <canvas id="distillation-canvas" width="700" height="550"></canvas>
+                    <div class="canvas-overlay" id="canvas-overlay">
+                        <p>点击"开始蒸馏"启动模拟</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="monitor-panel">
+                    <h2>📈 酒精度曲线</h2>
+                    <div class="chart-container">
+                        <canvas id="monitor-chart" width="280" height="180"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-color" style="background:#e74c3c;"></span> 酒精度</span>
+                        <span class="legend-item"><span class="legend-color" style="background:#3498db;"></span> 温度</span>
+                        <span class="legend-item"><span class="legend-color" style="background:#2ecc71;"></span> 效率</span>
+                    </div>
+                    <div class="curve-stats" id="curve-stats">
+                        <div class="curve-stat-item">
+                            <span>最高酒精度</span>
+                            <span id="stat-max-conc">--</span>
+                        </div>
+                        <div class="curve-stat-item">
+                            <span>平均分馏效率</span>
+                            <span id="stat-avg-eff">--</span>
+                        </div>
+                        <div class="curve-stat-item">
+                            <span>采样点数</span>
+                            <span id="stat-points">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="craft-panel">
+                    <h2>🏗️ 工艺对比</h2>
+                    <div id="craft-comparison" class="craft-comparison">
+                        <p class="no-history">蒸馏完成后可查看工艺对比</p>
+                    </div>
+                </div>
+
+                <div class="history-panel">
+                    <h2>📜 历史记录</h2>
+                    <div id="history-list" class="history-list">
+                        <p class="no-history">暂无蒸馏记录</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/brewery-framework.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
